@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Venda CRS Police Administrative Portal - Secure access for authorized SAPS personnel only.">
+    <meta name="robots" content="noindex, nofollow">
+    <title>ProteQ Portal | Authorized Access</title>
+    <link rel="icon" type="image/png" href="assets/img/logo/ProteQ_logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 50%, #dce3eb 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(0, 35, 102, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(51, 80, 185, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 750px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-container {
+            display: flex;
+            background: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0, 35, 102, 0.15);
+            border: 1px solid rgba(0, 35, 102, 0.08);
+        }
+
+        /* Left Column - White Background with Digital Portal */
+        .login-left-column {
+            flex: 1;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 450px;
+            padding: 30px;
+            animation: slideDownFade 3s ease-out forwards;
+        }
+
+        /* Floating Geometric Shapes */
+        .geo-shape {
+            position: absolute;
+            opacity: 0.15;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .geo-circle-1 {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #3350B9 0%, #5B7FD9 100%);
+            border-radius: 50%;
+            top: 15%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .geo-circle-2 {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #3350B9 0%, #5B7FD9 100%);
+            border-radius: 50%;
+            bottom: 20%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+
+        .geo-circle-3 {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #3350B9 0%, #5B7FD9 100%);
+            border-radius: 50%;
+            top: 60%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        .geo-triangle-1 {
+            width: 0;
+            height: 0;
+            border-left: 40px solid transparent;
+            border-right: 40px solid transparent;
+            border-bottom: 70px solid #8BC34A;
+            top: 25%;
+            right: 20%;
+            animation-delay: 1s;
+        }
+
+        .geo-triangle-2 {
+            width: 0;
+            height: 0;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-bottom: 52px solid #8BC34A;
+            bottom: 30%;
+            left: 15%;
+            animation-delay: 3s;
+        }
+
+        .geo-triangle-3 {
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-bottom: 43px solid #8BC34A;
+            top: 45%;
+            right: 10%;
+            animation-delay: 5s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+        }
+
+        /* Center Badge Container */
+        .badge-container {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .badge-circle {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 4px solid #002366;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            box-shadow: 0 12px 35px rgba(0, 35, 102, 0.15),
+                        0 0 0 10px rgba(0, 35, 102, 0.05),
+                        0 0 0 20px rgba(0, 35, 102, 0.03);
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .badge-circle::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 35, 102, 0.2);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .badge-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .badge-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: #002366;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .badge-subtext {
+            font-size: 12px;
+            color: #6c757d;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+        }
+
+        /* Right Column - Clean White Minimalist */
+        .login-right-column {
+            flex: 1;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 35px;
+            position: relative;
+            min-height: 450px;
+        }
+
+        /* Slide-up Animation for Login Card */
+        @keyframes slideUpFade {
+            0% {
+                opacity: 0;
+                transform: translateY(80px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Slide-down Animation for Left Column */
+        @keyframes slideDownFade {
+            0% {
+                opacity: 0;
+                transform: translateY(-80px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-card {
+            animation: slideUpFade 3s ease-out forwards;
+        }
+
+        /* White Login Card - Minimalist */
+        .login-card {
+            background: transparent;
+            width: 100%;
+            max-width: 380px;
+            animation: slideUpFade 3s ease-out forwards;
+        }
+
+        /* Header */
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #002366;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            line-height: 1.3;
+        }
+
+        .login-subtitle {
+            font-size: 11px;
+            color: #6c757d;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .login-subtitle i {
+            color: #dc3545;
+            font-size: 14px;
+        }
+
+        .login-subtitle i {
+            color: #dc3545;
+            font-size: 14px;
+        }
+
+        /* Form Styles */
+        .login-form {
+            margin-top: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #002366;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .form-label i {
+            margin-right: 6px;
+            color: #3350B9;
+            font-size: 14px;
+        }
+
+        .form-control, .form-select {
+            width: 100%;
+            padding: 14px 22px;
+            font-size: 14px;
+            border: 1px solid #e1e3e5;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            background: #ffffff;
+            font-family: 'Inter', 'Montserrat', sans-serif;
+            color: #333;
+        }
+
+        .form-control:focus, .form-select:focus {
+            outline: none;
+            border-color: #3350B9;
+            box-shadow: 0 0 0 4px rgba(51, 80, 185, 0.15);
+            background: #ffffff;
+        }
+
+        .form-control::placeholder {
+            color: #999;
+            font-style: normal;
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 22px center;
+            padding-right: 45px;
+            color: #999;
+        }
+        
+        .form-select option {
+            color: #333;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #adb5bd;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.3s ease;
+            font-size: 16px;
+        }
+
+        .toggle-password:hover {
+            color: #333;
+        }
+
+        /* Login Button - Gradient */
+        .login-btn {
+            width: 100%;
+            padding: 15px 24px;
+            background: linear-gradient(to right, #233B8E, #3350B9);
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Inter', 'Montserrat', sans-serif;
+        }
+
+        .login-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            background: #e1e3e5;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .forgot-password {
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 25px;
+            color: #3350B9;
+            font-size: 13px;
+            text-decoration: none;
+            padding-left: 15px;
+        }
+        
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        /* Disclaimer - Removed */
+
+        /* Alert Messages */
+        .alert-message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            background: #ffffff;
+            border: 2px solid #e9ecef;
+        }
+
+        .alert-message.show {
+            display: flex;
+        }
+
+        .alert-error {
+            background: rgba(220, 53, 69, 0.1);
+            border: 2px solid rgba(220, 53, 69, 0.4);
+            color: #dc3545;
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid rgba(40, 167, 69, 0.4);
+            color: #28a745;
+        }
+
+        .back-link:hover {
+            color: #3350B9 !important;
+            transform: translateX(-3px);
+        }
+
+        .back-link {
+            color: #6c757d !important;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .login-left-column {
+                min-height: 220px;
+                padding: 25px;
+            }
+
+            .badge-circle {
+                width: 130px;
+                height: 130px;
+            }
+
+            .badge-text {
+                font-size: 18px;
+            }
+
+            .badge-subtext {
+                font-size: 11px;
+            }
+
+            .login-right-column {
+                padding: 35px 30px;
+                min-height: auto;
+            }
+
+            .geo-shape {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .login-wrapper {
+                padding: 15px;
+            }
+
+            .login-left-column {
+                min-height: 180px;
+                padding: 20px;
+            }
+
+            .badge-circle {
+                width: 110px;
+                height: 110px;
+            }
+
+            .badge-text {
+                font-size: 16px;
+            }
+
+            .login-right-column {
+                padding: 30px 20px;
+            }
+
+            .login-title {
+                font-size: 18px;
+            }
+
+            .login-card {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-wrapper">
+        <div class="login-container">
+            <!-- Left Column - White Background with Digital Portal -->
+            <div class="login-left-column">
+            <!-- Floating Geometric Shapes -->
+            <div class="geo-shape geo-circle-1"></div>
+            <div class="geo-shape geo-circle-2"></div>
+            <div class="geo-shape geo-circle-3"></div>
+            <div class="geo-shape geo-triangle-1"></div>
+            <div class="geo-shape geo-triangle-2"></div>
+            <div class="geo-shape geo-triangle-3"></div>
+
+            <!-- Center Badge -->
+            <div class="badge-container">
+                <div class="badge-circle">
+                    <img src="assets/img/logo/logo.png" alt="SAPS Officer Badge">
+                </div>
+                <div class="badge-text" style="font-size: 24px; text-transform: none;">ProteQ</div>
+                <div class="badge-subtext">Digital Security Portal</div>
+                </div>
+            </div>
+
+            <!-- Right Column - Clean White Minimalist -->
+            <div class="login-right-column">
+                <div class="login-card">
+
+
+                <h2 style="font-family: 'Inter', sans-serif; font-size: 32px; font-weight: 500; color: #111; margin-bottom: 30px;">Sign In</h2>
+
+                <!-- Alert Box -->
+                <div id="alertBox" class="alert-message"></div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="login-form" style="margin-top: 10px;">
+                    <!-- Location Selector -->
+                    <div class="form-group mb-3">
+                        <select id="precinct" name="precinct" class="form-select" required onchange="this.style.color='#333'">
+                            <option value="" disabled selected hidden>Location</option>
+                            <option value="thohoyandou">Thohoyandou</option>
+                            <option value="sibasa">Sibasa</option>
+                            <option value="vhufuli">Vhufuli</option>
+                        </select>
+                    </div>
+
+                    <!-- Badge Number -->
+                    <div class="form-group mb-3">
+                        <input 
+                            type="text" 
+                            id="badgeNumber" 
+                            name="badge_number" 
+                            class="form-control" 
+                            placeholder="Officer Badge Number"
+                            required
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group mb-1">
+                        <div class="password-wrapper">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="form-control" 
+                                placeholder="Password"
+                                required
+                                autocomplete="off"
+                            >
+                            <button type="button" class="toggle-password" id="togglePassword">
+                                <i class="far fa-eye-slash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Forgot password -->
+                    <a href="javascript:void(0)" class="forgot-password">Forgot password?</a>
+
+                    <!-- Login Button -->
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        <i class="fas fa-sign-in-alt me-1" style="transform: scaleX(-1);"></i> Sign In
+                    </button>
+                </form>
+
+                <!-- Back Link -->
+                <div style="text-align: center; margin-top: 20px;">
+                    <a href="index.html" class="back-link" style="color: #6c757d; text-decoration: none; font-size: 13px; font-weight: 600; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-arrow-left"></i> Back to Main Website
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Toggle password visibility
+            $('#togglePassword').on('click', function() {
+                const passwordInput = $('#password');
+                const icon = $(this).find('i');
+                
+                if (passwordInput.attr('type') === 'password') {
+                    passwordInput.attr('type', 'text');
+                    icon.removeClass('fa-eye').addClass('fa-eye-slash');
+                } else {
+                    passwordInput.attr('type', 'password');
+                    icon.removeClass('fa-eye-slash').addClass('fa-eye');
+                }
+            });
+
+            // Handle form submission
+            $('#loginForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                const precinct = $('#precinct').val();
+                const badgeNumber = $('#badgeNumber').val().trim();
+                const password = $('#password').val();
+                const $loginBtn = $('#loginBtn');
+                const $alertBox = $('#alertBox');
+                
+                // Hide previous alerts
+                $alertBox.removeClass('show alert-error alert-success');
+                
+                // Validate inputs
+                if (!badgeNumber || !password) {
+                    showAlert('Please enter both badge number and password.', 'error');
+                    return;
+                }
+                
+                // Show loading state
+                $loginBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Authenticating...');
+                
+                // Simulate authentication (replace with actual API call)
+                setTimeout(function() {
+                    // Demo credentials check
+                    if (badgeNumber === 'SAPS123' && password === 'Admin2026') {
+                        showAlert('Login successful! Redirecting to dashboard...', 'success');
+                        try {
+                            sessionStorage.setItem('vendaOfficerAuth', JSON.stringify({
+                                badge: badgeNumber,
+                                precinct: precinct,
+                                at: Date.now()
+                            }));
+                            sessionStorage.setItem('vendaAdminApiToken', 'dev-admin-token-change-me');
+                        } catch (err) { /* ignore */ }
+                        setTimeout(function() {
+                            window.location.href = 'admin-dashboard.html';
+                        }, 1500);
+                    } else {
+                        showAlert('Invalid credentials. Please check your badge number and password.', 'error');
+                        $loginBtn.prop('disabled', false).html('AUTHORIZED LOGIN');
+                    }
+                }, 2000);
+            });
+            
+            function showAlert(message, type) {
+                const $alertBox = $('#alertBox');
+                const icon = type === 'error' ? 'fa-times-circle' : 'fa-check-circle';
+                
+                $alertBox
+                    .removeClass('alert-error alert-success')
+                    .addClass(`alert-${type} show`)
+                    .html(`<i class="fas ${icon}"></i> ${message}`);
+                
+                // Auto-hide success messages after 5 seconds
+                if (type === 'success') {
+                    setTimeout(function() {
+                        $alertBox.removeClass('show');
+                    }, 5000);
+                }
+            }
+            
+            // Clear alert on input
+            $('#badgeNumber, #password, #precinct').on('input change', function() {
+                $('#alertBox').removeClass('show');
+            });
+        });
+    </script>
+</body>
+</html>
+

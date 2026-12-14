@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: proteq-crime-reporting-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_TOKEN
+        value: dev-admin-token-change-me
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: GOOGLE_SCRIPT_URL
+        sync: false
+      - key: GOOGLE_SCRIPT_SECRET
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: ProteQ / Venda CRS
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: FIREBASE_COLLECTION
+        value: crime_reports

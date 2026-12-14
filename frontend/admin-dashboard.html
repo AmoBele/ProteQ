@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProteQ Admin Dashboard</title>
+    <link rel="icon" type="image/png" href="assets/img/logo/ProteQ_logo.png">
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts (Inter & Montserrat) -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@500;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            /* Ghost White */
+        }
+
+        /* Fixed Sidebar (260px) */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background-color: #3350B9;
+            /* Signature SAPS Blue */
+            color: #ffffff;
+            padding: 40px 20px 20px 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Officer Profile UI */
+        .officer-profile-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .progress-ring-wrapper {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            margin-bottom: 16px;
+        }
+
+        .points-badge {
+            position: absolute;
+            top: 18px;
+            left: 5px;
+            background-color: #4CAF50;
+            color: white;
+            width: 62px;
+            height: 62px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+            border: 3px solid #ffffff;
+            line-height: 1.1;
+            transition: all 0.3s ease;
+        }
+
+        .points-badge .pts-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .points-badge.negative {
+            background-color: #f44336;
+        }
+
+        .profile-image-container {
+            position: absolute;
+            top: 23px;
+            left: 23px;
+            width: 194px;
+            height: 194px;
+            border-radius: 50%;
+            overflow: hidden;
+            background-color: #ffffff;
+            z-index: 1;
+            border: 5px solid #ffffff;
+        }
+
+        .profile-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .officer-name-tag {
+            background-color: #f0f2f5;
+            color: #111111;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-list li {
+            margin-bottom: 15px;
+        }
+
+        .nav-list a {
+            color: #ffffff;
+            /* White Text */
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px 18px;
+            border-radius: 6px;
+            transition: background-color 0.3s ease, padding-left 0.3s ease;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .nav-list a:hover,
+        .nav-list a.active {
+            background-color: rgba(0, 0, 0, 0.15);
+            /* Darker overlay for SAPS Blue active state */
+            padding-left: 22px;
+        }
+
+        .nav-list a i {
+            margin-right: 14px;
+            width: 20px;
+            text-align: center;
+            font-size: 18px;
+            /* White Icons */
+            color: #ffffff;
+        }
+
+        .nav-list a.logout-link {
+            color: #ff6b6b;
+        }
+
+        .nav-list a.logout-link i {
+            color: #ff6b6b;
+        }
+
+        /* Main Workspace Wrapper */
+        .workspace {
+            margin-left: 260px;
+            /* Offset by sidebar width */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Slim White Top-Navigation Bar */
+        .top-navbar {
+            background-color: #ffffff;
+            height: 60px;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Horizontally centers the text block */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            z-index: 999;
+            border-bottom: 1px solid #ebedf0;
+        }
+
+        .top-navbar h1 {
+            margin: 0;
+            font-weight: 800;
+            font-size: 14px;
+            color: #ffffff;
+            /* White Text */
+            letter-spacing: 3px;
+            text-transform: uppercase;
+
+            /* Background gradient format mimicking the template image */
+            background: linear-gradient(to right, #3350B9 0%, #3350B9 70%, rgba(51, 80, 185, 0) 100%);
+            padding: 10px 80px 10px 25px;
+            /* right pad handles fade area */
+            display: inline-block;
+        }
+
+        /* Entrance Animated Content Div */
+        .animated-content {
+            padding: 30px;
+            flex-grow: 1;
+            /* 3-Second Slide Up Animation */
+            animation: slideUpContent 3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpContent {
+            0% {
+                opacity: 0;
+                transform: translateY(120px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* White Card Styling with Bottom Line */
+        .counter-box {
+            background-color: #ffffff;
+            border-radius: 0 0 6px 6px;
+            padding: 35px 20px 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border-bottom: 4px solid #3350B9;
+            /* The blue bottom line */
+            text-align: center;
+            color: #111111;
+            font-family: 'Montserrat', sans-serif;
+            height: 100%;
+            transition: all 0.4s ease;
+
+            /* Staggered entrance animation properties */
+            opacity: 0;
+            transform: translateY(30px);
+            animation: popUpCard 0.8s ease-out forwards;
+        }
+
+        /* The requested hover effect on the card */
+        .counter-box:hover {
+            transform: translateY(-8px) !important;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        @keyframes popUpCard {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Circular Dots Wrapper */
+        .icon-wrapper {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Dashed Border Layer */
+        .icon-dashed-border {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px dashed #999999;
+            transition: transform 0.6s ease, border-color 0.4s ease;
+        }
+
+        /* Hover forces the dashed circle to rotate and turn blue */
+        .counter-box:hover .icon-dashed-border {
+            transform: rotate(90deg);
+            border-color: #3350B9;
+        }
+
+        /* Inner Solid Circle Layer */
+        .icon-inner {
+            width: 70px;
+            height: 70px;
+            background-color: #3350B9;
+            /* Blue inner circle */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: #ffffff;
+            z-index: 1;
+        }
+
+        .counter-box .counter {
+            font-size: 42px;
+            font-weight: 800;
+            display: block;
+            line-height: 1;
+            margin-bottom: 8px;
+            color: #111111;
+        }
+
+        .counter-box .title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0;
+            color: #6c757d;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        (function () {
+            try {
+                if (!sessionStorage.getItem('vendaOfficerAuth')) {
+                    window.location.replace('login.html');
+                }
+            } catch (e) {
+                window.location.replace('login.html');
+            }
+        })();
+    </script>
+
+    <!-- Fixed Midnight Navy Sidebar -->
+    <div class="sidebar">
+        <!-- Officer Profile Section -->
+        <div class="officer-profile-container" id="officerProfileBlock">
+            <div class="progress-ring-wrapper">
+                <!-- Points Badge -->
+                <div class="points-badge" id="pointsBadge">
+                    <span style="font-size:20px; font-weight:900; line-height:1;">+1</span>
+                    <span class="pts-label">Pts</span>
+                </div>
+
+                <!-- SVG BEHIND photo (z-index:0). Background disc hides the unfilled arc gap. -->
+                <svg class="progress-ring" width="240" height="240"
+                    style="position: absolute; top:0; left:0; z-index:0; pointer-events: none;">
+                    <!-- Background disc matching sidebar —hides unfilled arc gap -->
+                    <circle fill="#3350B9" stroke="none" r="118" cx="120" cy="120" />
+                    <!-- Outer white border ring -->
+                    <circle stroke="#ffffff" stroke-width="5" fill="transparent" r="112" cx="120" cy="120" />
+                    <!-- Steel blue progress arc 85%, rounded caps -->
+                    <circle id="progressCircle" stroke="#5B9BD5" stroke-width="16" stroke-linecap="round"
+                        fill="transparent" r="104" cx="120" cy="120"
+                        style="stroke-dasharray: 653.54; stroke-dashoffset: 98.03; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);" />
+                    <!-- Inner white border ring -->
+                    <circle stroke="#ffffff" stroke-width="5" fill="transparent" r="96" cx="120" cy="120" />
+                    <!-- White filled disc inside rings (photo at z-index:1 sits on top) -->
+                    <circle fill="#ffffff" stroke="none" r="93" cx="120" cy="120" />
+                    <!-- White dot at START of arc (12 o'clock) -->
+                    <circle r="8" cx="120" cy="16" fill="#ffffff" stroke="#ccddee" stroke-width="1.5" />
+                    <!-- Steel blue dot at END of arc ~85% (306deg) -->
+                    <circle id="progressDot" r="9" cx="120" cy="16" fill="#5B9BD5" stroke="#ffffff" stroke-width="3"
+                        style="transform: rotate(306deg); transform-origin: 120px 120px; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);" />
+                </svg>
+
+                <div class="profile-image-container">
+                    <img src="assets/img/agent/lady_Thuso.png" alt="Officer Profile">
+                </div>
+            </div>
+
+            <div class="officer-name-tag">
+                Officer Profile: Thuso Dzvanga
+            </div>
+
+
+        </div>
+
+        <script>
+            var officerPerf = { points: 0, fast: 0, late: 0 };
+
+            function readOfficerPerf() {
+                try {
+                    var raw = localStorage.getItem('vendaOfficerPerf');
+                    if (!raw) return;
+                    var obj = JSON.parse(raw);
+                    officerPerf.points = Number(obj.points) || 0;
+                    officerPerf.fast = Number(obj.fast) || 0;
+                    officerPerf.late = Number(obj.late) || 0;
+                } catch (e) { }
+            }
+
+            function saveOfficerPerf() {
+                try { localStorage.setItem('vendaOfficerPerf', JSON.stringify(officerPerf)); } catch (e) { }
+            }
+
+            function renderOfficerPerf() {
+                var badge = document.getElementById('pointsBadge');
+                var numEl = badge.querySelector('span:first-child');
+                var circle = document.getElementById('progressCircle');
+                var dot = document.getElementById('progressDot');
+                var scoreEl = document.getElementById('totalScore');
+                var fastEl = document.getElementById('fastCount');
+                var slowEl = document.getElementById('slowCount');
+
+                var points = Number(officerPerf.points) || 0;
+                var display = points > 0 ? ('+' + points) : String(points);
+                numEl.innerText = display;
+
+                if (points < 0) {
+                    badge.classList.add('negative');
+                    badge.style.backgroundColor = '#f44336';
+                } else {
+                    badge.classList.remove('negative');
+                    badge.style.backgroundColor = '#4CAF50';
+                }
+
+                // Map points range [-10..20] to ring progress [0..1]
+                var minP = -10, maxP = 20;
+                var ratio = (Math.max(minP, Math.min(maxP, points)) - minP) / (maxP - minP);
+                var circumference = 653.54;
+                var dashOffset = circumference * (1 - ratio);
+                circle.style.strokeDashoffset = String(dashOffset);
+                dot.style.transform = 'rotate(' + (ratio * 360) + 'deg)';
+
+                if (scoreEl) scoreEl.innerText = String(points);
+                if (fastEl) fastEl.innerText = String(officerPerf.fast || 0);
+                if (slowEl) slowEl.innerText = String(officerPerf.late || 0);
+            }
+
+            function applyPerformanceDelta(performance) {
+                if (!performance || !performance.delta) return;
+                var delta = Number(performance.delta) || 0;
+                officerPerf.points += delta;
+                if (delta > 0) officerPerf.fast += 1;
+                if (delta < 0) officerPerf.late += 1;
+                saveOfficerPerf();
+                renderOfficerPerf();
+            }
+        </script>
+
+        <!-- Navigation Links -->
+        <ul class="nav-list flex-grow-1">
+        </ul>
+
+        <!-- Pinned Logout Base -->
+        <div class="mt-auto w-100">
+            <a href="index.html" id="officerLogout" class="logout-link d-block w-100 p-3 text-decoration-none rounded-2"
+                style="color: #ff6b6b; font-weight: 600; background-color: rgba(0, 0, 0, 0.15); text-align: center; border: 1px solid rgba(255, 107, 107, 0.2);">
+                <i class="fas fa-power-off me-2"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="workspace">
+
+        <!-- White Top Navigation -->
+        <header class="top-navbar">
+            <h1>SAPS COMMAND CENTER | THOHOYANDOU</h1>
+        </header>
+
+        <!-- Animated Entrance Wrapper -->
+        <div class="animated-content">
+
+            <!-- Officer Performance Chart (Top) -->
+            <div class="row pt-4">
+                <div class="col-12">
+                    <div class="card shadow-sm border-0 mb-4" style="border-radius:12px; animation: popUpCard 0.8s ease-out 0.15s forwards; opacity:0; transform:translateY(30px);">
+                        <div class="card-header bg-white border-0 pt-4 pb-2 px-4">
+                            <h5 style="font-weight:700; font-size:16px; color:#333; margin:0;">Officer Performance Chart</h5>
+                        </div>
+                        <div class="card-body px-4 pb-4 pt-1 d-flex flex-column" style="overflow: hidden;">
+                            <!-- Score Summary -->
+                            <div class="d-flex justify-content-center gap-3 mb-3 flex-wrap">
+                                <div class="d-flex align-items-center gap-2 px-3 py-1 bg-light border rounded-pill shadow-sm" style="font-size: 12px;">
+                                    <span class="text-secondary fw-bold">(S)</span>
+                                    <span class="text-dark fw-bold">Total Score: <span id="totalScore">5</span></span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 px-3 py-1 border rounded-pill shadow-sm" style="background-color: #e8f5e9; border-color: #c8e6c9 !important; font-size: 12px;">
+                                    <span style="color: #2e7d32;" class="fw-bold">Fast: <span id="fastCount">6</span></span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 px-3 py-1 border rounded-pill shadow-sm" style="background-color: #ffebee; border-color: #ffcdd2 !important; font-size: 12px;">
+                                    <span style="color: #c62828;" class="fw-bold">Late: <span id="slowCount">1</span></span>
+                                </div>
+                            </div>
+                            <!-- Chart -->
+                            <div style="height: 200px; position:relative; width: 100%;">
+                                <canvas id="performanceLineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Interface Grid -->
+            <div class="row">
+                <!-- Incident Management Table Column -->
+                <div class="col-xl-12 col-lg-12">
+                    <div class="card shadow-sm border-0 mt-3 mb-5 h-100"
+                        style="border-radius: 12px; animation: popUpCard 0.8s ease-out 0.6s forwards; opacity: 0; transform: translateY(30px);">
+                        <div class="card-header bg-white border-0 pt-4 pb-3 px-4 text-center">
+                            <h5
+                                style="font-weight: 800; font-size: 14px; color: #ffffff; letter-spacing: 3px; background: linear-gradient(to right, #3350B9 0%, #3350B9 80%, rgba(51,80,185,0) 100%); padding: 14px 25px; display: block; margin: 0; text-align: left; text-transform: uppercase; border-radius: 8px;">
+                                INCIDENT MANAGEMENT FEED</h5>
+                        </div>
+                        <div class="card-body p-4 pt-0">
+                            <div class="table-responsive">
+                                <table class="table table-borderless table-hover align-middle"
+                                    style="font-family: 'Inter', sans-serif;">
+                                    <thead style="background-color: #3350B9; color: #ffffff;">
+                                        <tr>
+                                            <th scope="col" style="padding: 15px 20px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; border: none; border-top-left-radius: 6px; border-bottom-left-radius: 6px;">INCIDENT ID</th>
+                                            <th scope="col" style="padding: 15px 20px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; border: none;">CATEGORY</th>
+                                            <th scope="col" style="padding: 15px 20px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; border: none;">LOCATION</th>
+                                            <th scope="col" style="padding: 15px 20px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; border: none;">CONTACT EMAIL</th>
+                                            <th scope="col" style="padding: 15px 20px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; border: none;">STATUS</th>
+                                            <th scope="col" style="padding: 15px 20px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; border: none; border-top-right-radius: 6px; border-bottom-right-radius: 6px;">ACTIONS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminReportsBody" style="border-top: 10px solid transparent;">
+                                        <tr id="adminReportsLoading">
+                                            <td colspan="6" class="text-center py-5 text-muted">Loading reports…</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div> <!-- End Table Column -->
+
+            </div> <!-- End Interface Grid Row -->
+
+        </div>
+
+    </div>
+
+    <!-- Custom Modal for Prompt -->
+    <div class="modal fade" id="actionPromptModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius:12px;">
+          <div class="modal-header border-0 bg-light pb-2">
+            <h5 class="modal-title fw-bold text-dark" style="font-size:16px;"><i class="fas fa-shield-alt text-primary me-2"></i> SAPS Action</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body pt-2 pb-4">
+            <label id="actionPromptLabel" class="form-label text-secondary fw-semibold mb-2" style="font-size:13px;"></label>
+            <input type="text" id="actionPromptInput" class="form-control shadow-none border-secondary" placeholder="Enter message here..." onkeydown="if(event.key==='Enter') document.getElementById('actionPromptConfirmBtn').click()">
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-light text-secondary fw-semibold rounded-2 px-4" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary fw-bold rounded-2 px-4" id="actionPromptConfirmBtn" style="background-color:#3350B9;">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Custom Alert Modal -->
+    <div class="modal fade" id="alertModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow" style="border-radius:12px;">
+          <div class="modal-body text-center p-4">
+            <i class="fas fa-exclamation-circle text-warning mb-3" style="font-size: 3rem;"></i>
+            <h5 class="fw-bold mb-2">Notice</h5>
+            <p id="alertModalMessage" class="text-secondary mb-4" style="font-size:14px;"></p>
+            <button type="button" class="btn btn-primary fw-bold px-4 rounded-2" data-bs-dismiss="modal" style="background-color:#3350B9;">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/api-config.js"></script>
+
+    <!-- Counter Animation Script -->
+    <script>
+        document.getElementById('officerLogout').addEventListener('click', function (e) {
+            e.preventDefault();
+            try {
+                sessionStorage.removeItem('vendaOfficerAuth');
+                sessionStorage.removeItem('vendaAdminApiToken');
+            } catch (err) { }
+            window.location.href = 'index.html';
+        });
+
+        function adminApiToken() {
+            try { return sessionStorage.getItem('vendaAdminApiToken') || ''; } catch (e) { return ''; }
+        }
+
+        function statusBadgeHtml(status) {
+            var s = (status || 'pending').toLowerCase();
+            var map = {
+                pending: { bg: 'rgba(220, 53, 69, 0.1)', color: '#dc3545', label: 'PENDING' },
+                acknowledged: { bg: 'rgba(13, 110, 253, 0.12)', color: '#0d6efd', label: 'ACKNOWLEDGED' },
+                under_review: { bg: 'rgba(253, 126, 20, 0.12)', color: '#fd7e14', label: 'UNDER REVIEW' },
+                in_progress: { bg: 'rgba(13, 202, 240, 0.12)', color: '#0dcaf0', label: 'IN PROGRESS' },
+                resolved: { bg: 'rgba(25, 135, 84, 0.12)', color: '#198754', label: 'RESOLVED' },
+                dismissed: { bg: 'rgba(108, 117, 125, 0.15)', color: '#495057', label: 'DISMISSED' }
+            };
+            var m = map[s] || map.pending;
+            return '<span class="badge rounded-0 admin-status-badge" style="background-color:' + m.bg + ';color:' + m.color + ';padding:8px 15px;font-weight:700;letter-spacing:0.5px;">' + m.label + '</span>';
+        }
+
+        function adminReportRow(r, index) {
+            var zebra = index % 2 ? 'background-color:#f4f6f8;border-bottom:1px solid #e0e0e0;' : 'border-bottom:1px solid #f0f2f5;';
+            var email = (r.reporter_email || '—').replace(/</g, '&lt;');
+            var loc = (r.location || '').replace(/</g, '&lt;');
+            var cat = (r.incident_type || '').replace(/</g, '&lt;');
+            var id = r.id || '';
+            var idAttr = id.replace(/\\/g, '\\\\').replace(/'/g, '\\\'');
+            var pending = r.status === 'pending';
+            var canResolve = r.status !== 'resolved' && r.status !== 'dismissed';
+            var canDismiss = r.status !== 'dismissed';
+            return (
+                '<tr style="' + zebra + '" data-rid="' + id.replace(/"/g, '&quot;') + '">' +
+                '<td style="padding:20px;font-weight:700;color:#3350B9;white-space:nowrap;">' + id.replace(/</g, '&lt;') + '</td>' +
+                '<td style="padding:20px;font-weight:500;color:#333;">' + cat + '</td>' +
+                '<td class="text-muted" style="padding:20px;"><i class="fas fa-map-marker-alt me-2" style="color:#6c757d;"></i>' + loc + '</td>' +
+                '<td style="padding:20px;font-size:13px;word-break:break-all;">' + email + '</td>' +
+                '<td style="padding:20px;">' + statusBadgeHtml(r.status) + '</td>' +
+                '<td style="padding:20px;"><div class="d-flex flex-wrap gap-2">' +
+                (pending ? '<button type="button" class="btn btn-sm px-3 fw-bold" style="background-color:transparent; border:2px solid #3350B9; color:#3350B9; border-radius:6px;" onmouseover="this.style.backgroundColor=\'#3350B9\'; this.style.color=\'#fff\'" onmouseout="this.style.backgroundColor=\'transparent\'; this.style.color=\'#3350B9\'" onclick="adminReportAction(this,\'' + idAttr + '\',\'acknowledge\')">Acknowledge</button>' : '') +
+                (canResolve ? '<button type="button" class="btn btn-sm px-3 fw-bold" style="background-color:transparent; border:2px solid #198754; color:#198754; border-radius:6px;" onmouseover="this.style.backgroundColor=\'#198754\'; this.style.color=\'#fff\'" onmouseout="this.style.backgroundColor=\'transparent\'; this.style.color=\'#198754\'" onclick="adminReportAction(this,\'' + idAttr + '\',\'resolve\')">Resolve</button>' : '') +
+                (canDismiss ? '<button type="button" class="btn btn-sm px-3 fw-bold" style="background-color:transparent; border:2px solid #dc3545; color:#dc3545; border-radius:6px;" onmouseover="this.style.backgroundColor=\'#dc3545\'; this.style.color=\'#fff\'" onmouseout="this.style.backgroundColor=\'transparent\'; this.style.color=\'#dc3545\'" onclick="adminReportAction(this,\'' + idAttr + '\',\'dismiss\')">Dismiss</button>' : '') +
+                '</div></td></tr>'
+            );
+        }
+
+        async function refreshAdminReports() {
+            var body = document.getElementById('adminReportsBody');
+            var tok = adminApiToken();
+            if (!tok) {
+                body.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Missing admin session. Use <strong>Officer Login</strong> again.</td></tr>';
+                return;
+            }
+            var res;
+            try {
+                res = await fetch(apiUrl('/api/admin/reports'), { headers: { Authorization: 'Bearer ' + tok } });
+            } catch (e) {
+                body.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Cannot reach backend API. Make sure the server is running and reachable.</td></tr>';
+                return;
+            }
+            if (res.status === 401) {
+                body.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Unauthorized. Log out and sign in again with Officer Login.</td></tr>';
+                return;
+            }
+            if (!res.ok) {
+                body.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Failed to load reports.</td></tr>';
+                return;
+            }
+            var payload = await res.json();
+            var list = Array.isArray(payload) ? payload : (payload.reports || []);
+            if (payload && payload.performance) {
+                officerPerf.points = Number(payload.performance.points) || 0;
+                officerPerf.fast = Number(payload.performance.fast) || 0;
+                officerPerf.late = Number(payload.performance.late) || 0;
+                renderOfficerPerf();
+            }
+            var loading = document.getElementById('adminReportsLoading');
+            if (loading) loading.remove();
+            if (!list.length) {
+                body.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No reports yet. Submissions from <strong>Report Crime</strong> will list here with tracking IDs.</td></tr>';
+                return;
+            }
+            body.innerHTML = list.map(function (r, i) { return adminReportRow(r, i); }).join('');
+        }
+
+        function showPrompt(msg) {
+            return new Promise((resolve) => {
+                const modalEl = document.getElementById('actionPromptModal');
+                if (!modalEl) {
+                    var note = window.prompt(msg, '');
+                    resolve(note);
+                    return;
+                }
+                const modal = new bootstrap.Modal(modalEl);
+                document.getElementById('actionPromptLabel').innerText = msg;
+                const input = document.getElementById('actionPromptInput');
+                input.value = '';
+                const confirmBtn = document.getElementById('actionPromptConfirmBtn');
+                
+                const onConfirm = () => { cleanup(); resolve(input.value); };
+                const onHidden = () => { cleanup(); resolve(null); };
+                
+                function cleanup() {
+                    confirmBtn.removeEventListener('click', onConfirm);
+                    modalEl.removeEventListener('hidden.bs.modal', onHidden);
+                    modal.hide();
+                }
+                
+                confirmBtn.addEventListener('click', onConfirm);
+                modalEl.addEventListener('hidden.bs.modal', onHidden);
+                modal.show();
+                setTimeout(() => input.focus(), 500);
+            });
+        }
+
+        function showAlert(msg) {
+            const el = document.getElementById('alertModalMessage');
+            if (el) {
+                el.innerText = msg;
+                new bootstrap.Modal(document.getElementById('alertModal')).show();
+            } else {
+                window.alert(msg);
+            }
+        }
+
+        async function adminReportAction(btn, reportId, action) {
+            var note = "";
+            if (action !== 'dismiss') {
+                note = await showPrompt('Optional message for the citizen (shown on Track Report):');
+                if (note === null) {
+                    return;
+                }
+            } else {
+                var confirmDelete = confirm("Are you sure you want to completely delete this case from the database?");
+                if (!confirmDelete) {
+                    return;
+                }
+            }
+            note = note || '';
+            var tok = adminApiToken();
+            btn.disabled = true;
+            try {
+                var res = await fetch(apiUrl('/api/admin/reports/' + encodeURIComponent(reportId)), {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: 'Bearer ' + tok
+                    },
+                    body: JSON.stringify({ action: action, note: note })
+                });
+                if (!res.ok) throw new Error('Update failed');
+                var payload = await res.json();
+                if (action === 'acknowledge' && typeof recordAcknowledgement === 'function') {
+                    recordAcknowledgement(btn, payload.performance || { delta: 1 });
+                }
+                await refreshAdminReports();
+            } catch (e) {
+                showAlert('Could not update report. Check server and try again.');
+                btn.disabled = false;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            readOfficerPerf();
+            renderOfficerPerf();
+
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach((counter, index) => {
+                const animate = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText;
+                    const increment = Math.max(1, Math.ceil(target / 100));
+                    if (count < target) { counter.innerText = count + increment; setTimeout(animate, 30); }
+                    else { counter.innerText = target; }
+                };
+                setTimeout(animate, (index * 150) + 300);
+            });
+
+            // ── Smooth Line Performance Chart ───────────────────────────────
+            const ctx = document.getElementById('performanceLineChart').getContext('2d');
+            const seedLabels = ['Inc 1','Inc 2','Inc 3','Inc 4','Inc 5','Inc 6','Inc 7'];
+            const seedPoints = [1, -1, 1, -1, 2, 1, -1]; // Using slightly higher values for visual curve depth if needed, chart max is dynamic.
+            
+            // Create gradient
+            const createGradient = (ctx) => {
+                const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+                // Positive domain (green)
+                gradient.addColorStop(0, 'rgba(76, 175, 80, 0.5)'); 
+                gradient.addColorStop(0.5, 'rgba(76, 175, 80, 0.0)');
+                // Negative domain (red)
+                gradient.addColorStop(0.51, 'rgba(244, 67, 54, 0.0)');
+                gradient.addColorStop(1, 'rgba(244, 67, 54, 0.5)');
+                return gradient;
+            };
+
+            window.perfChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: seedLabels,
+                    datasets: [{
+                        label: 'Points',
+                        data: seedPoints,
+                        fill: {
+                            target: 'origin',
+                            above: function(context) {
+                                const chart = context.chart;
+                                const {ctx, chartArea} = chart;
+                                if (!chartArea) return null;
+                                const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chart.scales.y.getPixelForValue(0));
+                                gradient.addColorStop(0, 'rgba(76, 175, 80, 0.7)'); 
+                                gradient.addColorStop(1, 'rgba(76, 175, 80, 0.05)'); 
+                                return gradient;
+                            },
+                            below: function(context) {
+                                const chart = context.chart;
+                                const {ctx, chartArea} = chart;
+                                if (!chartArea) return null;
+                                const gradient = ctx.createLinearGradient(0, chart.scales.y.getPixelForValue(0), 0, chartArea.bottom);
+                                gradient.addColorStop(0, 'rgba(244, 67, 54, 0.05)'); 
+                                gradient.addColorStop(1, 'rgba(244, 67, 54, 0.7)'); 
+                                return gradient;
+                            }
+                        },
+                        segment: {
+                            borderColor: ctx => ctx.p0.parsed.y >= 0 ? '#4CAF50' : '#f44336'
+                        },
+                        borderColor: '#4CAF50', // Fallback
+                        borderWidth: 3,
+                        pointBackgroundColor: function(context) {
+                            const value = context.dataset.data[context.dataIndex];
+                            return value >= 0 ? '#4CAF50' : '#f44336';
+                        },
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        tension: 0.4 // Smooth curves
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { 
+                            backgroundColor: '#1e293b',
+                            padding: 10,
+                            titleFont: { size: 13 },
+                            bodyFont: { size: 13 },
+                            displayColors: false,
+                            callbacks: {
+                                title: () => null, // Hide traditional title
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const timeStr = "1m 30s"; // Simulation placeholder for historical tooltips
+                                    if (value > 0) return `${context.label} - ${timeStr} ✓ Fast`;
+                                    return `${context.label} - ${timeStr} ✗ Late`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            min: -2, max: 2, 
+                            ticks: { display: false }, // Hide Y-Axis numbers identical to reference
+                            grid: { 
+                                color: (ctx) => ctx.tick.value === 0 ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.05)',
+                                lineWidth: (ctx) => ctx.tick.value === 0 ? 2 : 1
+                            } 
+                        },
+                        x: { 
+                            ticks: { color:'#6c757d', font:{ weight:'600', size: 11 } }, 
+                            grid: { display:false } 
+                        }
+                    }
+                }
+            });
+            refreshAdminReports();
+        });
+
+        // ── Acknowledge handler (performance chart) ───────────────────────────
+        function recordAcknowledgement(btn, performance) {
+            var point = (performance && performance.delta) ? Number(performance.delta) : 1;
+            if (!point) point = 1;
+
+            var isFast = point >= 0;
+
+            const c = window.perfChart;
+            const newLabel = `Inc ${c.data.labels.length + 1}`;
+            c.data.labels.push(newLabel);
+            c.data.datasets[0].data.push(point);
+            c.update();
+            applyPerformanceDelta({ delta: point });
+
+            btn.disabled = true;
+            btn.innerText = isFast ? '✓ Fast' : '✗ Late';
+            btn.style.backgroundColor = isFast ? '#4CAF50' : '#dc3545';
+
+            const statusBadge = btn.closest('tr').querySelector('.badge');
+            if (statusBadge) {
+                statusBadge.innerText = 'ACKNOWLEDGED';
+                statusBadge.style.backgroundColor = 'rgba(76,175,80,0.1)';
+                statusBadge.style.color = '#4CAF50';
+            }
+        }
+    </script>
+</body>
+
+</html>

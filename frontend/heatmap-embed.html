@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Crime Heat Map</title>
+
+    <link href="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.css" rel="stylesheet">
+    <script src="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body, html { margin:0; padding:0; width:100%; height:100%; font-family:'Inter',sans-serif; overflow:hidden; }
+        #map { width:100%; height:100%; }
+
+        /* Header */
+        .header-overlay {
+            position:absolute; top:14px; left:14px; z-index:10;
+            display:flex; align-items:center; gap:10px;
+            background:rgba(10,12,20,0.82); backdrop-filter:blur(8px);
+            padding:9px 16px; border-radius:10px;
+            border:1px solid rgba(255,255,255,0.10); color:#fff;
+            box-shadow:0 4px 20px rgba(0,0,0,0.40);
+        }
+        .header-title { font-weight:600; font-size:14px; }
+        .live-badge {
+            display:flex; align-items:center; gap:5px;
+            background:rgba(0,230,118,0.12); color:#00e676;
+            border:1px solid #00e676; padding:3px 10px;
+            border-radius:20px; font-size:11px; font-weight:500;
+        }
+        .live-dot { width:6px; height:6px; border-radius:50%; background:#00e676; animation:blink 1.2s infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+        /* Legend */
+        .legend {
+            position:absolute; top:14px; right:14px; z-index:10;
+            display:flex; gap:12px;
+            background:rgba(10,12,20,0.82); backdrop-filter:blur(8px);
+            padding:9px 14px; border-radius:10px;
+            border:1px solid rgba(255,255,255,0.10); color:#e2e8f0;
+            font-size:12px; box-shadow:0 4px 20px rgba(0,0,0,0.40);
+        }
+        .legend-item { display:flex; align-items:center; gap:6px; }
+        .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+        .dot-safe    { background:#00e676; box-shadow:0 0 5px #00e676; }
+        .dot-caution { background:#ffca28; box-shadow:0 0 5px #ffca28; }
+        .dot-danger  { background:#ff5252; box-shadow:0 0 5px #ff5252; }
+
+        /* About Panel removed */
+
+        /* Directions Panel — always visible, bottom-right */
+        #dir-panel {
+            position:absolute; bottom:44px; right:14px; z-index:10;
+            width:220px;
+            background:rgba(10,12,20,0.88); backdrop-filter:blur(8px);
+            border:1px solid rgba(255,255,255,0.12); border-radius:12px;
+            padding:13px 14px; color:#e2e8f0;
+            box-shadow:0 4px 20px rgba(0,0,0,0.5);
+        }
+        #dir-panel h5 { margin:0 0 9px; font-size:12px; font-weight:600; color:#fff; }
+        #dir-panel select {
+            width:100%; padding:7px 9px;
+            background:#1a1f2e; color:#e2e8f0;
+            border:1px solid #2a3347; border-radius:7px;
+            font-size:11.5px; margin-bottom:8px;
+            outline:none; cursor:pointer;
+        }
+        #dir-btn {
+            width:100%; padding:8px;
+            background:#1565c0; color:#fff;
+            border:none; border-radius:7px;
+            font-size:12px; font-weight:500;
+            cursor:pointer; transition:background 0.2s;
+        }
+        #dir-btn:hover { background:#1976d2; }
+
+        /* Footer */
+        .footer-bar {
+            position:absolute; bottom:0; left:0; right:0; z-index:10;
+            background:rgba(10,12,20,0.88); color:#64748b;
+            padding:7px 16px; font-size:11.5px;
+            border-top:1px solid #1e2532;
+        }
+
+        /* Round Locate-Me button */
+        #locate-btn {
+            position:absolute; bottom:180px; right:14px; z-index:20;
+            width:42px; height:42px; border-radius:50%;
+            background:#fff; border:none; cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            box-shadow:0 2px 12px rgba(0,0,0,0.30);
+            transition:background 0.2s, transform 0.15s;
+        }
+        #locate-btn:hover { background:#f0f4ff; transform:scale(1.08); }
+        #locate-btn:active { transform:scale(0.95); }
+        #locate-btn svg { width:22px; height:22px; }
+
+        /* User location pulsing dot */
+        .user-dot {
+            width:18px; height:18px; border-radius:50%;
+            background:#2979ff; border:3px solid #fff;
+            box-shadow:0 0 0 0 rgba(41,121,255,.7);
+            animation:loc-pulse 1.8s infinite;
+        }
+        @keyframes loc-pulse {
+            0%  { box-shadow:0 0 0 0   rgba(41,121,255,.7); }
+            70% { box-shadow:0 0 0 12px rgba(41,121,255,0);  }
+            100%{ box-shadow:0 0 0 0   rgba(41,121,255,0);   }
+        }
+
+
+    </style>
+</head>
+<body>
+
+<div class="header-overlay">
+    <div class="header-title">Safety Heat Map</div>
+    <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+</div>
+
+<div class="legend">
+    <div class="legend-item"><div class="dot dot-caution"></div>Caution</div>
+    <div class="legend-item"><div class="dot dot-danger"></div>Danger</div>
+</div>
+
+
+
+<!-- Always-visible Directions Panel -->
+<div id="dir-panel">
+    <h5>↗ Get Directions</h5>
+    <select id="dest-select">
+        <option value="">— Choose destination —</option>
+        <option value="-22.9800,30.4700">Tshilidzi</option>
+        <option value="-22.9677,30.4845">Thavhani Mall</option>
+        <option value="-22.9700,30.4820">MGB Hotel</option>
+        <option value="-22.9981,30.4514">University of Venda</option>
+        <option value="-22.9828,30.4631">Vembe TVET College</option>
+        <option value="-22.9747,30.4836">Thohoyandou Police Station</option>
+        <option value="-22.9815,30.4790">Donald Fraser Hospital</option>
+    </select>
+    <button id="dir-btn">Open in Maps ↗</button>
+</div>
+
+<div id="map"></div>
+
+<!-- Round locate-me button -->
+<button id="locate-btn" title="Go to my location">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <line x1="12" y1="2" x2="12" y2="6"/>
+        <line x1="12" y1="18" x2="12" y2="22"/>
+        <line x1="2" y1="12" x2="6" y2="12"/>
+        <line x1="18" y1="12" x2="22" y2="12"/>
+    </svg>
+</button>
+
+<div class="footer-bar" id="status">Loading map...</div>
+
+<script src="assets/js/api-config.js"></script>
+<script>
+// ── Base map ──────────────────────────────────────────────────────────────
+const map = new maplibregl.Map({
+    container: 'map',
+    style: {
+        version: 8,
+        sources: {
+            'raster-tiles': {
+                type: 'raster',
+                tiles: [
+                    'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}'
+                ],
+                tileSize: 256
+            }
+        },
+        layers: [
+            {
+                id: 'simple-tiles',
+                type: 'raster',
+                source: 'raster-tiles',
+                minzoom: 0,
+                maxzoom: 22
+            }
+        ]
+    },
+    center: [30.4688, -22.9800], // Thohoyandou, Venda
+    zoom: 14, pitch: 0, bearing: 0
+});
+map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
+
+// ── Real report clusters (from backend) ────────────────────────────────────
+// Rules requested:
+// - 1 report at a spot → caution (yellow)
+// - 2+ reports in same/nearby area → danger (red)
+const COLOR = { caution:'#ffca28', danger:'#ff5252' };
+
+function pointsToClusterSeeds(points) {
+    // DBSCAN clusters nearby reports within ~140m
+    const fc = turf.featureCollection(
+        points.map(p => turf.point([p.lon, p.lat], { id: p.id, type: p.type, status: p.status }))
+    );
+
+    // If no points, return no seeds
+    if (!fc.features.length) return [];
+
+    const clustered = turf.clustersDbscan(fc, 0.14, { units: 'kilometers', minPoints: 1 });
+
+    // Group by cluster id (turf uses `cluster` property; undefined means noise — treat as its own)
+    const byCluster = new Map();
+    clustered.features.forEach((f, idx) => {
+        const cid = (f.properties && f.properties.cluster !== undefined) ? String(f.properties.cluster) : `noise-${idx}`;
+        if (!byCluster.has(cid)) byCluster.set(cid, []);
+        byCluster.get(cid).push(f);
+    });
+
+    const seeds = [];
+    for (const [, feats] of byCluster.entries()) {
+        const count = feats.length;
+        // centroid of this cluster
+        const center = turf.center(turf.featureCollection(feats));
+        const level = count >= 2 ? 'danger' : 'caution';
+        seeds.push({
+            center: center.geometry.coordinates,
+            count: count,
+            level: level,
+            color: COLOR[level],
+            baseRadiusKm: level === 'danger' ? 0.16 : 0.11
+        });
+    }
+
+    return seeds;
+}
+
+function clusterSeedsToGeoJSON(seeds, tSeconds) {
+    const features = [];
+    seeds.forEach((s) => {
+        // Core circle
+        const core = turf.circle(s.center, s.baseRadiusKm, { steps: 64, units: 'kilometers' });
+        core.properties = { color: s.color, count: s.count, kind: 'core' };
+        features.push(core);
+
+        // Smooth concentric ripples, similar to "signal" rings
+        const rings = 3;
+        for (let i = 0; i < rings; i++) {
+            const speed = 0.20 + i * 0.03;
+            const progress = (tSeconds * speed + i * 0.28) % 1;
+            const scale = 1 + progress * 1.1;
+            const ring = turf.circle(s.center, s.baseRadiusKm * scale, { steps: 64, units: 'kilometers' });
+            ring.properties = {
+                color: s.color,
+                count: s.count,
+                kind: 'ring',
+                alpha: Math.max(0.08, 0.42 * (1 - progress)),
+                width: 1.8 + (1 - progress) * 1.2
+            };
+            features.push(ring);
+        }
+    });
+    return turf.featureCollection(features);
+}
+
+map.on('load', () => {
+    let clusterSeeds = [];
+
+    // Cluster circles
+    map.addSource('report-clusters', { type: 'geojson', data: turf.featureCollection([]) });
+    map.addLayer({
+        id: 'report-clusters-fill',
+        type: 'fill',
+        source: 'report-clusters',
+        filter: ['==', ['get', 'kind'], 'core'],
+        paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.20 }
+    });
+    map.addLayer({
+        id: 'report-clusters-outline',
+        type: 'line',
+        source: 'report-clusters',
+        filter: ['==', ['get', 'kind'], 'core'],
+        paint: { 'line-color': ['get', 'color'], 'line-width': 2.2, 'line-opacity': 0.88 }
+    });
+    map.addLayer({
+        id: 'report-clusters-rings',
+        type: 'line',
+        source: 'report-clusters',
+        filter: ['==', ['get', 'kind'], 'ring'],
+        paint: {
+            'line-color': ['get', 'color'],
+            'line-width': ['get', 'width'],
+            'line-opacity': ['get', 'alpha']
+        }
+    });
+    // Count labels
+    map.addLayer({
+        id: 'report-clusters-count',
+        type: 'symbol',
+        source: 'report-clusters',
+        layout: {
+            'text-field': ['to-string', ['get', 'count']],
+            'text-size': 13,
+            'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+            'text-allow-overlap': true
+        },
+        paint: {
+            'text-color': '#ffffff',
+            'text-halo-color': 'rgba(0,0,0,0.55)',
+            'text-halo-width': 1.5
+        }
+    });
+
+    // Make circles "alive" (expand/shrink pulse)
+    const t0 = Date.now();
+    (function animateClusters() {
+        const src = map.getSource('report-clusters');
+        if (src) src.setData(clusterSeedsToGeoJSON(clusterSeeds, (Date.now() - t0) / 1000));
+        requestAnimationFrame(animateClusters);
+    })();
+
+    async function refreshReports() {
+        try {
+            async function tryFetchMapPoints() {
+                // If the site is not served by the Node backend (e.g. opened as file:// or served by npx serve),
+                // the relative /api/* path won't work. Try common local backend ports as fallback.
+                const configuredBase = (window.PROTEQ_API_BASE || '').replace(/\/+$/, '');
+                const bases = [
+                    ...(configuredBase ? [configuredBase] : []),
+                    '', // same-origin first
+                    'http://localhost:8102',
+                    'http://127.0.0.1:8102',
+                    'http://localhost:8080',
+                    'http://127.0.0.1:8080',
+                    'http://localhost:8090',
+                    'http://127.0.0.1:8090',
+                    'http://localhost:8081',
+                    'http://127.0.0.1:8081',
+                    'http://localhost:8095',
+                    'http://127.0.0.1:8095',
+                    'http://localhost:8088',
+                    'http://127.0.0.1:8088'
+                ];
+
+                let lastErr = null;
+                for (const base of bases) {
+                    try {
+                        const url = base ? (base + '/api/reports/map') : '/api/reports/map';
+                        const r = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        const j = await r.json();
+                        if (!j || j.ok !== true) throw new Error((j && j.error) ? j.error : 'bad_response');
+                        return j;
+                    } catch (e) {
+                        lastErr = e;
+                    }
+                }
+                throw lastErr || new Error('map_points_unreachable');
+            }
+
+            const j = await tryFetchMapPoints();
+            const pts = (j && j.ok && Array.isArray(j.points)) ? j.points : [];
+            clusterSeeds = pointsToClusterSeeds(pts);
+            const caution = clusterSeeds.filter(s => s.count === 1).length;
+            const danger = clusterSeeds.filter(s => s.count >= 2).length;
+            document.getElementById('status').textContent =
+                `Reports on map: ${pts.length} • Caution spots: ${caution} • Danger spots: ${danger}`;
+        } catch (e) {
+            document.getElementById('status').textContent =
+                'No live report data loaded. Make sure you started the backend (proteq-crime-reporting/backend → npm start) and submit using "Use My GPS" so coordinates are saved.';
+        }
+    }
+
+    refreshReports();
+    setInterval(refreshReports, 15000);
+});
+
+// ── User location ─────────────────────────────────────────────────────────
+let lastUserPos = [30.4688, -22.9800]; // Thohoyandou default
+
+const dotEl = document.createElement('div');
+dotEl.className = 'user-dot';
+const userMarker = new maplibregl.Marker({ element:dotEl })
+    .setLngLat(lastUserPos)
+    .setPopup(new maplibregl.Popup({ offset:20 }).setHTML('<strong>Your Location</strong><br>Live tracking active'))
+    .addTo(map);
+
+function goToLocation() {
+    if (!('geolocation' in navigator)) return;
+    document.getElementById('status').textContent = 'Acquiring your location...';
+    navigator.geolocation.getCurrentPosition(
+        p => {
+            const lng = p.coords.longitude;
+            const lat = p.coords.latitude;
+            lastUserPos = [lng, lat];
+
+            // Move user marker to real position
+            userMarker.setLngLat([lng, lat]);
+
+            // Fly map to actual location
+            map.flyTo({ center:[lng, lat], zoom:14.5, speed:1.6 });
+
+            document.getElementById('status').textContent =
+                `Live Location: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        },
+        () => {
+            document.getElementById('status').textContent =
+                'Location denied — showing Polokwane overview';
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+}
+goToLocation();
+document.getElementById('locate-btn').addEventListener('click', goToLocation);
+
+// ── Directions ────────────────────────────────────────────────────────────
+function openDirections(toLat, toLon) {
+    const [fromLon, fromLat] = lastUserPos;
+    window.open(
+        `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car` +
+        `&route=${fromLat},${fromLon};${toLat},${toLon}#map=14/${toLat}/${toLon}`,
+        '_blank'
+    );
+}
+
+// Directions panel button
+document.getElementById('dir-btn').addEventListener('click', () => {
+    const val = document.getElementById('dest-select').value;
+    if (!val) { 
+        let box = document.createElement('div');
+        box.style.cssText = "position:absolute; bottom:90px; right:14px; background:#ff5252; color:#fff; padding:10px 15px; border-radius:8px; z-index:9999; font-size:12px; font-weight:600; box-shadow:0 4px 15px rgba(0,0,0,0.4); opacity:0; transition:opacity 0.3s;";
+        box.innerText = 'Please choose a destination first.';
+        document.body.appendChild(box);
+        setTimeout(() => box.style.opacity = '1', 10);
+        setTimeout(() => {
+            box.style.opacity = '0';
+            setTimeout(() => box.remove(), 300);
+        }, 3000);
+        return; 
+    }
+    const [lat, lon] = val.split(',').map(Number);
+    openDirections(lat, lon);
+});
+
+
+</script>
+</body>
+</html>
+

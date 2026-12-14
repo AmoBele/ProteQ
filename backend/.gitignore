@@ -1,0 +1,8 @@
+.env
+*firebase-adminsdk*.json
+*service-account*.json
+firebase-*.json
+data/reports.json
+uploads/*
+!uploads/.gitkeep
+node_modules/

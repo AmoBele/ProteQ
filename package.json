@@ -1,0 +1,9 @@
+{
+  "name": "proteq-crime-reporting",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ProteQ / Venda Community Crime Reporting System",
+  "scripts": {
+    "start": "node backend/index.js"
+  }
+}
