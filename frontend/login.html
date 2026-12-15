@@ -418,6 +418,35 @@
             color: #999;
             cursor: not-allowed;
         }
+
+        .demo-btn {
+            width: 100%;
+            padding: 13px 24px;
+            background: transparent;
+            color: #3350B9;
+            border: 2px solid #3350B9;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Inter', 'Montserrat', sans-serif;
+        }
+
+        .demo-btn:hover {
+            background: rgba(51, 80, 185, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .demo-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
         
         .forgot-password {
             display: block;
@@ -625,9 +654,11 @@
                     <button type="submit" class="login-btn" id="loginBtn">
                         <i class="fas fa-sign-in-alt me-1" style="transform: scaleX(-1);"></i> Sign In
                     </button>
-                    <p style="text-align:center; font-size:12px; color:#6c757d; margin-top:12px; margin-bottom:0;">
-                        Demo portal: select a location and enter any badge number &amp; password.
-                    </p>
+
+                    <!-- One-Click Demo Access -->
+                    <button type="button" class="demo-btn" id="demoLoginBtn">
+                        <i class="fas fa-user-shield"></i> Demo Officer Login
+                    </button>
                 </form>
 
                 <!-- Back Link -->
@@ -657,6 +688,31 @@
                 }
             });
 
+            function completeOfficerLogin(badge, precinct) {
+                showAlert('Login successful! Redirecting to dashboard...', 'success');
+                try {
+                    sessionStorage.setItem('vendaOfficerAuth', JSON.stringify({
+                        badge: badge,
+                        precinct: precinct,
+                        at: Date.now()
+                    }));
+                    sessionStorage.setItem('vendaAdminApiToken', 'dev-admin-token-change-me');
+                } catch (err) { /* ignore */ }
+                setTimeout(function() {
+                    window.location.href = 'admin-dashboard.html';
+                }, 700);
+            }
+
+            // One-click Demo Login button
+            $('#demoLoginBtn').on('click', function() {
+                $('#precinct').val('thohoyandou').css('color', '#333');
+                $('#badgeNumber').val('SAPS123');
+                $('#password').val('Admin2026');
+                $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Opening Demo...');
+                $('#loginBtn').prop('disabled', true);
+                completeOfficerLogin('SAPS123', 'thohoyandou');
+            });
+
             // Handle form submission
             $('#loginForm').on('submit', function(e) {
                 e.preventDefault();
@@ -671,29 +727,22 @@
                 $alertBox.removeClass('show alert-error alert-success');
                 
                 // Validate inputs
-                if (!precinct || !badgeNumber || !password.trim()) {
-                    showAlert('Please select a location and enter any badge number and password.', 'error');
+                if (!badgeNumber || !password) {
+                    showAlert('Please enter both badge number and password.', 'error');
                     return;
                 }
                 
                 // Show loading state
-                $loginBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Signing in...');
+                $loginBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Authenticating...');
                 
-                // Open demo access for portfolio preview
                 setTimeout(function() {
-                    showAlert('Login successful! Redirecting to dashboard...', 'success');
-                    try {
-                        sessionStorage.setItem('vendaOfficerAuth', JSON.stringify({
-                            badge: badgeNumber,
-                            precinct: precinct,
-                            at: Date.now()
-                        }));
-                        sessionStorage.setItem('vendaAdminApiToken', 'dev-admin-token-change-me');
-                    } catch (err) { /* ignore */ }
-                    setTimeout(function() {
-                        window.location.href = 'admin-dashboard.html';
-                    }, 700);
-                }, 500);
+                    if (badgeNumber === 'SAPS123' && password === 'Admin2026') {
+                        completeOfficerLogin(badgeNumber, precinct || 'thohoyandou');
+                    } else {
+                        showAlert('Invalid credentials. Use Demo Officer Login below to preview.', 'error');
+                        $loginBtn.prop('disabled', false).html('<i class="fas fa-sign-in-alt me-1" style="transform: scaleX(-1);"></i> Sign In');
+                    }
+                }, 600);
             });
             
             function showAlert(message, type) {
