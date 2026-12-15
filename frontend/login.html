@@ -625,6 +625,9 @@
                     <button type="submit" class="login-btn" id="loginBtn">
                         <i class="fas fa-sign-in-alt me-1" style="transform: scaleX(-1);"></i> Sign In
                     </button>
+                    <p style="text-align:center; font-size:12px; color:#6c757d; margin-top:12px; margin-bottom:0;">
+                        Demo portal: select a location and enter any badge number &amp; password.
+                    </p>
                 </form>
 
                 <!-- Back Link -->
@@ -668,35 +671,29 @@
                 $alertBox.removeClass('show alert-error alert-success');
                 
                 // Validate inputs
-                if (!badgeNumber || !password) {
-                    showAlert('Please enter both badge number and password.', 'error');
+                if (!precinct || !badgeNumber || !password.trim()) {
+                    showAlert('Please select a location and enter any badge number and password.', 'error');
                     return;
                 }
                 
                 // Show loading state
-                $loginBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Authenticating...');
+                $loginBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Signing in...');
                 
-                // Simulate authentication (replace with actual API call)
+                // Open demo access for portfolio preview
                 setTimeout(function() {
-                    // Demo credentials check
-                    if (badgeNumber === 'SAPS123' && password === 'Admin2026') {
-                        showAlert('Login successful! Redirecting to dashboard...', 'success');
-                        try {
-                            sessionStorage.setItem('vendaOfficerAuth', JSON.stringify({
-                                badge: badgeNumber,
-                                precinct: precinct,
-                                at: Date.now()
-                            }));
-                            sessionStorage.setItem('vendaAdminApiToken', 'dev-admin-token-change-me');
-                        } catch (err) { /* ignore */ }
-                        setTimeout(function() {
-                            window.location.href = 'admin-dashboard.html';
-                        }, 1500);
-                    } else {
-                        showAlert('Invalid credentials. Please check your badge number and password.', 'error');
-                        $loginBtn.prop('disabled', false).html('AUTHORIZED LOGIN');
-                    }
-                }, 2000);
+                    showAlert('Login successful! Redirecting to dashboard...', 'success');
+                    try {
+                        sessionStorage.setItem('vendaOfficerAuth', JSON.stringify({
+                            badge: badgeNumber,
+                            precinct: precinct,
+                            at: Date.now()
+                        }));
+                        sessionStorage.setItem('vendaAdminApiToken', 'dev-admin-token-change-me');
+                    } catch (err) { /* ignore */ }
+                    setTimeout(function() {
+                        window.location.href = 'admin-dashboard.html';
+                    }, 700);
+                }, 500);
             });
             
             function showAlert(message, type) {
