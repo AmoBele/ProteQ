@@ -10,4 +10,5 @@ frontend/dist/
 backend/data/reports.json
 backend/uploads/*
 !backend/uploads/.gitkeep
+google-apps-script/
 .DS_Store
