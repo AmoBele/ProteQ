@@ -28,8 +28,7 @@ export default function AdminDashboardPage() {
   const refreshReports = useCallback(async () => {
     const tok = getAdminToken();
     if (!tok) {
-      setErrorMsg('Missing admin session. Please sign in via Officer Login.');
-      setLoading(false);
+      navigate('/login', { replace: true });
       return;
     }
     try {
@@ -37,8 +36,8 @@ export default function AdminDashboardPage() {
         headers: { Authorization: `Bearer ${tok}` }
       });
       if (res.status === 401) {
-        setErrorMsg('Unauthorized. Log out and sign in again with Officer Login.');
-        setLoading(false);
+        clearOfficerSession();
+        navigate('/login', { replace: true });
         return;
       }
       if (!res.ok) throw new Error('Failed to load reports.');
@@ -62,8 +61,21 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     document.title = 'ProteQ Admin Dashboard';
+    if (!getAdminToken()) {
+      navigate('/login', { replace: true });
+      return undefined;
+    }
     refreshReports();
-  }, [refreshReports]);
+
+    // Pressing browser Back/Forward (< / >) invalidates the officer session so > cannot re-enter without logging in again
+    const handlePopState = () => {
+      clearOfficerSession();
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [navigate, refreshReports]);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -145,6 +157,10 @@ export default function AdminDashboardPage() {
   const pendingCount = reports.filter((r) => (r.status || 'pending') === 'pending').length;
   const resolvedCount = reports.filter((r) => r.status === 'resolved').length;
 
+  if (!getAdminToken()) {
+    return null;
+  }
+
   return (
     <div className="admin-shell">
       <div className="admin-sidebar">
@@ -204,7 +220,7 @@ export default function AdminDashboardPage() {
           className="btn btn-outline-light w-100 fw-semibold"
           onClick={() => {
             clearOfficerSession();
-            navigate('/');
+            navigate('/login', { replace: true });
           }}
         >
           <i className="fas fa-sign-out-alt me-2" /> Logout

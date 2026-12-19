@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { setOfficerSession } from '../utils/api';
+import { clearOfficerSession, setOfficerSession } from '../utils/api';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -13,6 +13,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     document.title = 'ProteQ Portal | Authorized Access';
+    clearOfficerSession();
   }, []);
 
   function completeOfficerLogin(badge, loc) {
