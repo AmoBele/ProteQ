@@ -36,20 +36,20 @@ The project was born from a problem identified in many local communities: when c
 
 ProteQ provides a web platform connecting citizens and local law enforcement through accessible reporting, spatial visualization, transparent status tracking, and response-time accountability.
 
-### Feature 1: Crime Reporting with Anonymous Options (`report-crime.html`)
+### Feature 1: Crime Reporting with Anonymous Options (`/report-crime`)
 - Citizens can submit reports across categories (*Harassment, Assault, Stalking, Domestic Abuse, Robbery, Theft, Vandalism, Threat, Suspicious Activity, Drug Related, Other*) with incident date, time, location, and narrative details.
 - **Location capture:** Supports one-click browser GPS capture with OpenStreetMap Nominatim reverse geocoding (and fallback geocoding for typed addresses) to store latitude/longitude for the heatmap.
 - **Evidence upload:** Optional photo/video attachment (`multer`, up to 12 MB).
 - **Privacy / Anonymity:** Name and contact number are optional so citizens can report without revealing their identity; only an email address is required to deliver the unique tracking reference and status updates.
 
-### Feature 2: Interactive Crime Heat Map (`heatmap.html`, `heatmap-embed.html`)
-- Every report with coordinates (excluding dismissed cases) is plotted on an interactive MapLibre GL map centered on Thohoyandou, Venda, with quick-jump presets to local landmarks and stations.
-- Nearby reports within a ~140 m radius are clustered via Turf.js DBSCAN:
+### Feature 2: Interactive Crime Heat Map (`/heatmap`, `HeatmapView.jsx`)
+- Every report with coordinates (excluding dismissed cases) is plotted on an interactive **Leaflet** + OpenStreetMap map centered on Thohoyandou, Venda, with quick-jump presets to local landmarks and stations.
+- Nearby reports within a ~140 m radius are clustered:
   - **Caution (Yellow, `#ffca28`):** 1 reported incident in an area.
   - **Danger (Red, `#ff5252`):** 2 or more clustered incidents in an area, signaling a higher concentration of reported activity.
-- Animated concentric rings and cluster counts help residents and officers identify emerging hotspots and avoid high-risk zones.
+- Cluster rings, count badges, and popups help residents and officers identify emerging hotspots and avoid high-risk zones.
 
-### Feature 3: Unique Report ID & Status Tracking (`track-report.html`)
+### Feature 3: Unique Report ID & Status Tracking (`/track-report`)
 - Upon submission, the system generates a unique reference ID (format: `CRS-YYYY-XXXXXX`) and emails it to the reporter along with a direct tracking link.
 - Citizens can look up their report by ID and view a 4-stage progress tracker and public officer message across statuses:
   - `pending` (**Received**)
@@ -61,12 +61,12 @@ ProteQ provides a web platform connecting citizens and local law enforcement thr
 - Email notifications are also triggered when an officer updates a report's status.
 - **Planned / Future Enhancement:** Include a scannable **QR code** directly in confirmation emails, and support live responding-officer assignment and estimated time of arrival (ETA) updates on the tracking page.
 
-### Feature 4: Officer Incident Management & Notifications (`login.html`, `admin-dashboard.html`)
-- Authorized officers sign in through the officer portal to access the **Incident Management Feed** (`GET /api/admin/reports`).
-- Officers can **Acknowledge**, **Resolve**, or **Dismiss** reports and attach an optional public message visible to the citizen on `track-report.html` (`PATCH /api/admin/reports/:id`).
+### Feature 4: Officer Incident Management & Notifications (`/login`, `/admin-dashboard`)
+- Authorized officers (or portfolio visitors via **Demo Officer Login**) sign in through the officer portal to access the **Incident Management Feed** (`GET /api/admin/reports`).
+- Officers can **Acknowledge**, **Resolve**, or **Dismiss** reports and attach an optional public message visible to the citizen on `/track-report` (`PATCH /api/admin/reports/:id`).
 - **Planned / Future Enhancement:** Real-time push/email/SMS alerts dispatched directly to relevant precinct officers the moment a new report is submitted, plus server-backed per-officer authentication and role management.
 
-### Feature 5: Police Response Performance & Accountability Dashboard (`admin-dashboard.html`)
+### Feature 5: Police Response Performance & Accountability Dashboard (`/admin-dashboard`)
 - ProteQ enforces a **5-minute acknowledgment SLA**:
   - If an officer acknowledges a report within 5 minutes of submission, the performance score increases (**+1**, counted as **Fast**).
   - If an officer acknowledges after 5 minutes—or if a pending report exceeds 5 minutes without acknowledgment (`applyAutoLatePenalties`)—the performance score decreases (**-1**, counted as **Late**).
@@ -78,7 +78,7 @@ ProteQ provides a web platform connecting citizens and local law enforcement thr
 
 | Layer | Technology | Hosting / Role |
 | --- | --- | --- |
-| **Frontend** | HTML5, CSS3, Bootstrap 5, Vanilla JS, MapLibre GL JS, Turf.js | Static site hosted on **Netlify** (`frontend/`) |
+| **Frontend** | React 18, Vite, React Router, Bootstrap 5, Leaflet, Chart.js | Built to `frontend/dist` and served by Express on **Render** |
 | **Backend API** | Node.js (v22+), Express, Multer, CORS | Web service hosted on **Render** (`backend/`) |
 | **Database** | **Firebase Cloud Firestore** (`firebase-admin` SDK, collection `crime_reports`, with local JSON fallback for offline dev) | Managed NoSQL cloud database |
 | **Email Delivery** | **Google Apps Script Web App** (`google-apps-script/Code.gs`) via HTTPS POST | Bypasses cloud outbound SMTP blocks on Render |

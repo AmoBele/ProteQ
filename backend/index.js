@@ -16,7 +16,7 @@ const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || `http://localhost:${PORT
 const DATA_DIR = path.join(__dirname, 'data');
 const REPORTS_FILE = path.join(DATA_DIR, 'reports.json');
 const UPLOAD_DIR = path.join(__dirname, 'uploads');
-const SITE_ROOT = path.join(__dirname, '..', 'frontend');
+const SITE_ROOT = path.join(__dirname, '..', 'frontend', 'dist');
 
 function ensureDirs() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -255,8 +255,8 @@ async function sendEmail({ to, subject, text, html }) {
 }
 
 async function sendReportSubmittedEmail(to, report) {
-  const trackUrl = `${PUBLIC_BASE_URL}/track-report.html`;
-  const subject = `Venda CRS — Your report reference ${report.id}`;
+  const trackUrl = `${PUBLIC_BASE_URL}/track-report?id=${encodeURIComponent(report.id)}`;
+  const subject = `ProteQ — Your report reference ${report.id}`;
   const text = [
     'Your crime report was received.',
     '',
@@ -288,8 +288,8 @@ async function sendReportSubmittedEmail(to, report) {
 }
 
 async function sendStatusUpdateEmail(to, report) {
-  const trackUrl = `${PUBLIC_BASE_URL}/track-report.html`;
-  const subject = `Venda CRS — Update on report ${report.id}`;
+  const trackUrl = `${PUBLIC_BASE_URL}/track-report?id=${encodeURIComponent(report.id)}`;
+  const subject = `ProteQ — Update on report ${report.id}`;
   const text = [
     `Your report ${report.id} status is now: ${report.status}.`,
     report.publicMessage ? `Message: ${report.publicMessage}` : '',
@@ -407,7 +407,7 @@ app.post('/api/reports', upload.single('media'), async (req, res) => {
           : info.reason === 'email_not_configured'
             ? 'Email not configured — set GOOGLE_SCRIPT_URL in environment variables.'
             : info.reason,
-      trackUrl: '/track-report.html'
+      trackUrl: '/track-report'
     });
   } catch (err) {
     console.error(err);
@@ -416,7 +416,7 @@ app.post('/api/reports', upload.single('media'), async (req, res) => {
       id: report.id,
       emailSent: false,
       emailError: String(err.message || err),
-      trackUrl: '/track-report.html'
+      trackUrl: '/track-report'
     });
   }
 });
@@ -526,7 +526,19 @@ app.patch('/api/admin/reports/:id', requireAdmin, async (req, res) => {
   }
 });
 
-app.use(express.static(SITE_ROOT, { extensions: ['html'] }));
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'api_not_found' });
+});
+
+app.use(express.static(SITE_ROOT));
+
+app.get('*', (req, res) => {
+  const indexFile = path.join(SITE_ROOT, 'index.html');
+  if (fs.existsSync(indexFile)) {
+    return res.sendFile(indexFile);
+  }
+  return res.status(503).send('Frontend build not found. Run "npm run build" first.');
+});
 
 (async function start() {
   try {
